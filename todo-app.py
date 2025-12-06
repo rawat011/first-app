@@ -1,0 +1,56 @@
+TODO_LIST_FILE="files/todo_list.txt"
+
+
+import FreeSimpleGUI as sg
+from libs.file_ops import *
+
+def get_todo_list():
+    todos = read_todo_list(TODO_LIST_FILE)
+    todos_items = [item.strip() for item in todos]
+    return todos_items
+
+todo_items = get_todo_list()
+
+layout = [
+   [sg.Text("New Item:"), sg.Input(key='-NEW-', expand_x=False, do_not_clear=False), sg.Button('Add', bind_return_key=True)],
+   [sg.HorizontalSeparator()],
+   [sg.Text("To-Do List")],
+   [sg.Listbox(
+       values=todo_items,
+       key='-TODO_LIST-',
+       enable_events=True,
+       size=(60, 10),
+       select_mode=sg.LISTBOX_SELECT_MODE_SINGLE,
+       background_color='#2c3e50',
+       text_color='turquoise',
+       highlight_background_color='#4a6572',
+       font=('Helvetica', 11)
+   )],
+   [sg.Button('Remove'), sg.Stretch(), sg.Button('Exit')]
+]
+
+window = sg.Window(
+    title="To Do List",
+    layout=layout,
+    finalize=True,
+    return_keyboard_events=True
+)
+
+
+while True:
+    event, values = window.read()
+    if event in (sg.WIN_CLOSED, 'Exit'):
+        break
+    if event == 'Add':
+        todo_items.append(values['-NEW-'])
+        window['-NEW-'].update('')
+        window['-TODO_LIST-'].update(values=todo_items)
+        write_todo_list(TODO_LIST_FILE, [i+'\n' for i in todo_items])
+    if 'Remove' == event:
+        selected = values['-TODO_LIST-']
+        if selected:
+            todo_items.remove(selected[0])
+            window['-TODO_LIST-'].update(values=todo_items)
+            write_todo_list(TODO_LIST_FILE, [i+'\n' for i in todo_items])
+
+
