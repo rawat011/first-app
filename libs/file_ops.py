@@ -1,3 +1,4 @@
+import zipfile
 
 
 def read_todo_list(file_path):
@@ -9,6 +10,10 @@ def read_todo_list(file_path):
 def write_todo_list(file_path, todo_list):
     with open(file_path, 'w') as f:
         f.writelines(todo_list)
+
+def extract_zip(file_path, destination_folder):
+    with zipfile.ZipFile(file_path, 'r') as zip:
+        zip.extractall(destination_folder)
 
 
 if __name__ == '__main__':
